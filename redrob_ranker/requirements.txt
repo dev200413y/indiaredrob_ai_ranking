@@ -1,0 +1,9 @@
+# rank.py itself uses only the Python standard library (argparse, csv,
+# gzip, heapq, json, datetime, re) -- no third-party dependency is
+# required to reproduce the submission CSV.
+#
+# Listed here in case the pipeline is extended (e.g. swapping the
+# rule-based text matcher for a local embedding model, or adding
+# pandas-based EDA notebooks):
+pandas>=2.0
+numpy>=1.24

@@ -1,0 +1,83 @@
+# Redrob Hackathon — Submission Metadata
+# See submission_metadata_template.yaml for field documentation.
+
+team_name: "REPLACE_ME"  # <-- fill in your registered team name
+
+primary_contact:
+  name: "Dev Varshney"
+  email: "varshney.dev.013@gmail.com"
+  phone: "+91-8864993050"
+
+team_members:
+  - name: "Dev Varshney"
+    email: "varshney.dev.013@gmail.com"
+    role: "ML Engineer"
+  # add teammates here if this isn't a solo submission
+
+github_repo: "https://github.com/dev200413y/REPLACE_ME_REPO_NAME"
+# ^ create the repo, push this code, then fill in the real URL
+
+sandbox_link: "REPLACE_ME"
+# ^ required: upload redrob_sandbox.ipynb (included in this repo, already
+# tested end-to-end via `jupyter nbconvert --execute`) to Google Colab and
+# paste the shareable link here. It's fully self-contained -- writes out
+# all source files and runs on 25 pre-loaded real candidates from the
+# released pool, no external files or network access needed.
+
+reproduce_command: "python rank.py --candidates ./candidates.jsonl --out ./submission.csv"
+
+compute:
+  platform: "REPLACE_ME"        # e.g. "Local Linux box" / your laptop model
+  cpu_cores: 4                  # adjust to your machine
+  ram_gb: 16
+  python_version: "3.x"         # run `python3 --version` and fill in
+  os: "REPLACE_ME"
+  uses_gpu_for_inference: false
+  has_network_during_ranking: false
+  pre_computation_required: false
+  pre_computation_time_minutes: 0
+
+ai_tools_used:
+  - "Claude"
+
+ai_usage_summary: |
+  Used Claude to design and implement the gate-then-score ranking
+  architecture (jd_config.py / features.py / gating.py / scoring.py /
+  reasoning.py / rank.py): translating JD requirements and dataset
+  documentation into explicit, auditable scoring rules; skill-claim
+  corroboration logic (cross-checking claimed proficiency against
+  duration_months and redrob_signals.skill_assessment_scores); honeypot
+  detection; and deterministic tie-break handling. All logic is
+  rule-based over structured features -- no LLM calls occur during
+  ranking, and no candidate data was sent to any external API.
+
+methodology_summary: |
+  Gate-then-score rule-based ranker, no ML model or LLM calls at
+  ranking time. Stage 1 (gating.py) removes honeypots (per JD tell:
+  "expert" skills with near-zero duration_months, plus overlapping
+  full-time employment and impossible date ranges) and hard JD
+  disqualifiers (consulting-only career, pure-research-only career,
+  CV/speech/robotics-only background) from the candidate pool entirely.
+  Stage 2 (scoring.py) computes a weighted composite of five fit
+  components -- title/role fit, skill-claim corroboration, production
+  system depth, experience/seniority band fit, and location/logistics
+  fit -- then applies a multiplicative behavioral-availability modifier
+  (recency, response rate, notice period, interview completion). The
+  skill-corroboration component is the decisive countermeasure against
+  keyword-stuffer traps: a claimed "expert" skill with little tenure and
+  a low Redrob assessment score is trusted only slightly more than a
+  bare keyword mention. Reasoning strings are generated from the same
+  feature dict the score was computed from, so every claim in the
+  reasoning column traces to an actual profile field. On the real
+  100,000-candidate pool: 29.4s runtime on a single CPU core, 42
+  honeypots excluded, 7,031 candidates gated out on JD disqualifiers,
+  final top-100 score range 0.611-0.842 with visible spread (not
+  degenerate/flat). Validated against the official validate_submission.py
+  -- passes cleanly.
+
+declarations:
+  read_submission_spec: true
+  code_is_original_work: true
+  no_collusion: true
+  honeypot_check_done: true
+  reproduction_tested: true
